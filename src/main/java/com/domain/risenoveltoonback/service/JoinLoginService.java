@@ -122,7 +122,7 @@ public class JoinLoginService {
         RefreshTokenEntity dbRefreshToken = refreshTokenRepository.findByUserId(authentication.getName())
                 .orElseThrow(() -> new RuntimeException("로그아웃 된 사용자입니다."));
     
-        // 4. 토큰 일치 여부 검사 (핵심!)
+        // 4. 토큰 일치 여부 검사
         if (!dbRefreshToken.getRefreshToken().equals(refreshToken)) {
             throw new CustomException(ErrorCode.AGAIN_CHECK);
         }
@@ -142,7 +142,7 @@ public class JoinLoginService {
         return ResponseEntity.ok(ApiResponse.success(myPageDataDto));
     }
 
-    // CpName, NickName 데이터 변경 
+    // CpName, NickNamem, 프로필 데이터 변경 
     public ResponseEntity<ApiResponse<Void>> informationChange(InformationChangeDto informationChangeDto) {
 
         DuplicateCheckDto duplicateCheckDto = new DuplicateCheckDto();
@@ -156,6 +156,4 @@ public class JoinLoginService {
         joinLoginMapper.informationChange(informationChangeDto);
         return ResponseEntity.ok(ApiResponse.success(SuccessCode.SUCCESS_CHANGE_INFORMATION));
     }
-
-
 }

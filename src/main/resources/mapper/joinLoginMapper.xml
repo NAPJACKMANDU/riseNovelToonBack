@@ -76,7 +76,7 @@
     WHERE u.user_id = #{userId}
     </select>
 
-<!-- 7. 정보 변경 [cpName, nickName] -->
+<!-- 7. 정보 변경 [cpName, nickName, profileImageId] -->
     <update id="informationChange" parameterType="com.domain.risenoveltoonback.model.joinLogin.InformationChangeDto">
         UPDATE users
         <set>
@@ -85,6 +85,9 @@
             </if>
             <if test="nickname != null and nickname != ''">
                 nickname = #{nickname}
+            </if>
+            <if test="profileImageId != null and profileImageId != ''">
+                profile_url = #{profileImageId}
             </if>
         </set>
         WHERE user_id = #{userId}

@@ -11,4 +11,5 @@ public class InformationChangeDto {
     private String userId;
     private String nickname;
     private String cpName;
+    private String profileImageId;
 }
