@@ -58,11 +58,12 @@
             WHERE user_id = #{userId}
     </select>
 
-<!-- 6. 마이페이지 진입 시 [수정해야 함] -->
+<!-- 6. 마이페이지 진입 시-->
     <select id="myPageData" parameterType="string" resultType="com.domain.risenoveltoonback.model.joinLogin.MyPageDataDto">
         SELECT 
         u.user_id       AS userId,
         u.nickname      AS nickname,
+        u.profile_url   AS profileUrl,
         u.current_balance AS currentBalance,
         c.cp_name       AS cpName,
         p.content_id    AS contentId,

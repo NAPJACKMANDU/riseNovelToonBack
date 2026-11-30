@@ -19,4 +19,5 @@ public class MyPageDataDto {
     private String author; // 작가
     private String type; // 웹툰 or 소설
     private String toonUrl; // 웹툰 표지
+    private String profileUrl ;
 }
