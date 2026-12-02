@@ -10,6 +10,7 @@ import lombok.ToString;
 public class UserInfoDto {
     private String nickname;
     private String cpName;
+    private String profileId;
     private int currentBalance;
     private String accessToken;
     private String refreshToken;

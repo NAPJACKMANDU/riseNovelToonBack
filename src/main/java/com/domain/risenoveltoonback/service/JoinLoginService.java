@@ -1,6 +1,8 @@
 package com.domain.risenoveltoonback.service;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -9,6 +11,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import com.domain.risenoveltoonback.common.constants.ErrorCode;
 import com.domain.risenoveltoonback.common.constants.SuccessCode;
 import com.domain.risenoveltoonback.entity.RefreshTokenEntity;
@@ -26,11 +30,14 @@ import com.domain.risenoveltoonback.repository.JoinLoginRepository;
 import com.domain.risenoveltoonback.repository.RefreshTokenRepository;
 import com.domain.risenoveltoonback.repository.mapper.JoinLoginMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class JoinLoginService {
 
     private final JoinLoginMapper joinLoginMapper;
@@ -39,7 +46,8 @@ public class JoinLoginService {
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
-    
+    private final Cloudinary cloudinary;
+
     // 회원가입
     // TODO : 본인 인증, 카카오로 회원가입, 애플로 회원가입
     public ResponseEntity<ApiResponse<Void>> join(JoinFormDto signUpForm) {
@@ -148,12 +156,41 @@ public class JoinLoginService {
         DuplicateCheckDto duplicateCheckDto = new DuplicateCheckDto();
         duplicateCheckDto.setTitle("nickname");
         duplicateCheckDto.setCheckData(informationChangeDto.getNickname());
+        duplicateCheckDto.setUserId(informationChangeDto.getUserId());
 
-        if (joinLoginMapper.duplicateCheck(duplicateCheckDto) != 0) {
+        UserInfoDto userInfoDto = joinLoginMapper.userInfo(informationChangeDto.getUserId());
+        if (userInfoDto == null) {
+            throw new CustomException(ErrorCode.INFO_ERROR);
+        }
+        String oldPublicId = userInfoDto.getProfileId();
+        String newPublicId = informationChangeDto.getProfileImageId();
+
+        if (informationChangeDto.getNickname() != null
+                && !informationChangeDto.getNickname().isBlank()
+                && joinLoginMapper.duplicateCheck(duplicateCheckDto) != 0) {
             throw new CustomException(ErrorCode.DUPLICATE_CHECK);
         }
 
         joinLoginMapper.informationChange(informationChangeDto);
+        if (oldPublicId != null && !oldPublicId.isBlank() && !oldPublicId.equals(newPublicId)) {
+            deleteProfileImage(oldPublicId);
+        }
+        
         return ResponseEntity.ok(ApiResponse.success(SuccessCode.SUCCESS_CHANGE_INFORMATION));
+    }
+
+    public void deleteProfileImage(String profileImageId){
+        if (profileImageId == null || profileImageId.isBlank()) {
+            return;
+        }
+
+         try {
+            Map result = cloudinary.uploader()
+                    .destroy(profileImageId, ObjectUtils.asMap("invalidate", true));
+            log.info("cloudinary destroy {} -> {}", profileImageId, result.get("result")); // "ok" 또는 "not found"
+        } catch (IOException e) {
+            // 삭제 실패해도 사용자 요청은 성공 처리하고 로그만 남김
+            log.warn("이미지 삭제 실패: {}", profileImageId, e);
+        }
     }
 }

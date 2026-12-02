@@ -10,4 +10,5 @@ import lombok.ToString;
 public class DuplicateCheckDto {
     private String checkData;
     private String title;
+    private String userId;
 }

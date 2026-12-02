@@ -38,6 +38,9 @@
         </when>
         <when test="title == 'nickname'">
             WHERE nickName = #{checkData}
+            <if test="userId != null and userId != ''">
+                AND user_id != #{userId}
+            </if>
         </when>
     </choose>
     </select>
@@ -53,7 +56,8 @@
     <select id="userInfo" parameterType="string" resultType="com.domain.risenoveltoonback.model.joinLogin.UserInfoDto">
         SELECT  nickname, 
                 current_balance as currentBalance,
-                cp_name as cpName
+                cp_name as cpName,
+                profile_id as profileId
             FROM users 
             WHERE user_id = #{userId}
     </select>
@@ -63,7 +67,7 @@
         SELECT 
         u.user_id       AS userId,
         u.nickname      AS nickname,
-        u.profile_url   AS profileUrl,
+        u.profile_id   AS profileId,
         u.current_balance AS currentBalance,
         c.cp_name       AS cpName,
         p.content_id    AS contentId,
@@ -77,7 +81,7 @@
     WHERE u.user_id = #{userId}
     </select>
 
-<!-- 7. 정보 변경 [cpName, nickName, profileImageId] -->
+<!-- 7. 정보 변경 [cpName, nickName] -->
     <update id="informationChange" parameterType="com.domain.risenoveltoonback.model.joinLogin.InformationChangeDto">
         UPDATE users
         <set>
@@ -85,10 +89,10 @@
                 cp_name = #{cpName},
             </if>
             <if test="nickname != null and nickname != ''">
-                nickname = #{nickname}
+                nickname = #{nickname},
             </if>
             <if test="profileImageId != null and profileImageId != ''">
-                profile_url = #{profileImageId}
+                profile_id = #{profileImageId}
             </if>
         </set>
         WHERE user_id = #{userId}
