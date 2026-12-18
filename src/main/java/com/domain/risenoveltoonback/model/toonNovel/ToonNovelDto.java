@@ -28,4 +28,5 @@ private String cpName;
 private String rightMember;
 private Integer views;
 private String leftMember;
+private Integer commentCount;
 }

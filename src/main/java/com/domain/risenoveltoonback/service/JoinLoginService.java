@@ -29,6 +29,8 @@ import com.domain.risenoveltoonback.model.joinLogin.UserInfoDto;
 import com.domain.risenoveltoonback.repository.JoinLoginRepository;
 import com.domain.risenoveltoonback.repository.RefreshTokenRepository;
 import com.domain.risenoveltoonback.repository.mapper.JoinLoginMapper;
+import com.domain.risenoveltoonback.repository.mapper.ToonNovelDataMapper;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,6 +49,7 @@ public class JoinLoginService {
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
     private final Cloudinary cloudinary;
+    private final ToonNovelDataMapper toonNovelDataMapper;
 
     // 회원가입
     // TODO : 본인 인증, 카카오로 회원가입, 애플로 회원가입
@@ -150,7 +153,7 @@ public class JoinLoginService {
         return ResponseEntity.ok(ApiResponse.success(myPageDataDto));
     }
 
-    // CpName, NickNamem, 프로필 데이터 변경 
+    // CpName, NickName, 프로필 데이터 변경 
     public ResponseEntity<ApiResponse<Void>> informationChange(InformationChangeDto informationChangeDto) {
 
         DuplicateCheckDto duplicateCheckDto = new DuplicateCheckDto();
@@ -172,6 +175,8 @@ public class JoinLoginService {
         }
 
         joinLoginMapper.informationChange(informationChangeDto);
+        toonNovelDataMapper.updateNickName(informationChangeDto);
+
         if (oldPublicId != null && !oldPublicId.isBlank() && !oldPublicId.equals(newPublicId)) {
             deleteProfileImage(oldPublicId);
         }

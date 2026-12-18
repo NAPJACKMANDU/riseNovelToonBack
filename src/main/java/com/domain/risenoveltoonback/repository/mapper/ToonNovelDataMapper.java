@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.domain.risenoveltoonback.model.joinLogin.InformationChangeDto;
 import com.domain.risenoveltoonback.model.toonNovel.ToonNovelCommentDto;
 import com.domain.risenoveltoonback.model.toonNovel.ToonNovelDto;
 import com.domain.risenoveltoonback.model.toonNovel.ToonNovelEpisodeDto;
@@ -24,5 +25,7 @@ public interface ToonNovelDataMapper {
     Boolean fetchEpisodes(@Param("contentId") int contentId, @Param("userId") String userId);
     int commentHandler(ToonNovelCommentDto toonNovelCommentDto);
     List<ToonNovelCommentDto> commentList(int contentId);
+    int commentCount(int contentId);
     void deleteComment(@Param("commentId") int commentId);
+    void updateNickName(InformationChangeDto informationChangeDto);
 }

@@ -28,4 +28,5 @@ public class ToonNovelCommentDto {
     private Integer parentId;
     private String nickname;
     private Integer likeCount;
+    private Integer commentCount;
 }

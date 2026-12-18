@@ -62,7 +62,7 @@ public class JoinLoginController {
         return joinLoginService.myPageData(userId);
     }
 
-    @PostMapping("/informationChange") // Nickname, cpName 정보 변경
+    @PostMapping("/informationChange") // 닉네임, cpName, 프로필 사진 정보 변경
     public ResponseEntity<ApiResponse<Void>> informationChange(@RequestBody InformationChangeDto informationChangeDto, Authentication authentication) {
          if (authentication == null) {
             throw new CustomException(ErrorCode.INFO_ERROR);

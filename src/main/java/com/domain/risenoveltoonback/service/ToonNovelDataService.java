@@ -46,22 +46,23 @@ public class ToonNovelDataService {
             .collect(Collectors.toList());
     }
 
-        public Optional<ToonNovelDto> viewCount(ToonNovelDto toonNovelDto) {
-            String userId = toonNovelDto.getUserId();
-            Long contentId = toonNovelDto.getContentId();
+    public Optional<ToonNovelDto> viewCount(ToonNovelDto toonNovelDto) {
+        String userId = toonNovelDto.getUserId();
+        Long contentId = toonNovelDto.getContentId();
 
-            // 1. 유저가 해당 콘텐츠를 조회했는지 확인
-            boolean alreadyViewed = toonNovelDataMapper.existsContent(userId, contentId) > 0;
-
-            if (!alreadyViewed) {
-                // 3. 조회수 증가
-                toonNovelDataMapper.updateView(userId, contentId);
-                toonNovelDataMapper.upCountView(contentId);
-            }
-
-            // 4. 콘텐츠 반환
-            return toonNovelDataMapper.findAllToonNovel(contentId);
+        // 1. 유저가 해당 콘텐츠를 조회했는지 확인
+        boolean alreadyViewed = toonNovelDataMapper.existsContent(userId, contentId) > 0;
+        
+        if (!alreadyViewed) {
+            // 2. 조회수 증가
+            toonNovelDataMapper.updateView(userId, contentId);
+            toonNovelDataMapper.upCountView(contentId);
+            // 3. 댓글 수 
         }
+
+        // 4. 콘텐츠 반환
+        return toonNovelDataMapper.findAllToonNovel(contentId);
+    }
 
     // 찜 업데이트, 삭제 관련
     public void setLoveState(String userId, SetLoveToonNovelDto setLovesItem) {

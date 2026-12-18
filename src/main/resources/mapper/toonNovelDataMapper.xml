@@ -33,20 +33,25 @@
 
 <!-- 4. 웹툰 데이터 가져오기-->
     <select id="findAllToonNovel" parameterType="map" resultType="com.domain.risenoveltoonback.model.toonNovel.ToonNovelDto">
-        SELECT 
-            content_id as contentId,
-            title as title,
-            description as description,
-            author as author,
-            type as type,
-            toon_url as toonUrl,
-            created_at as createdAt,
-            cp_name as cpName,
-            right_member as rightMember,
-            views as views,
-            left_member as leftMember
-            FROM contents
-        WHERE content_id = #{contentId}
+    SELECT 
+        content_id AS contentId,
+        title AS title,
+        description AS description,
+        author AS author,
+        type AS type,
+        toon_url AS toonUrl,
+        created_at AS createdAt,
+        cp_name AS cpName,
+        right_member AS rightMember,
+        views AS views,
+        left_member AS leftMember,
+        (
+            SELECT COUNT(*)
+            FROM comments
+            WHERE comments.content_id = contents.content_id
+        ) AS commentCount
+    FROM contents
+    WHERE content_id = #{contentId}
     </select>
 
 <!-- 5. 좋아요 누른 웹툰 정보 저장하기 -->   
@@ -156,12 +161,29 @@ SELECT
     like_count AS likeCount,
     nickname AS nickname
 FROM comments
+WHERE content_id = #{contentId}
 </select>
 
-<!-- 11. 댓글 지우기 -->
+<!-- 11. 댓글 전체 개수--> 
+<select id="commentCount" parameterType="int" resultType="int">
+SELECT  
+    COUNT(*) AS commentCount
+FROM comments
+WHERE content_id = #{contentId}
+</select>
+
+<!-- 12. 댓글 지우기 -->
 <delete id="deleteComment" parameterType="map">
 DELETE 
 FROM comments
-WHERE comment_id = #{commentId}
+WHERE comment_id = #{commentId}  
+   OR parent_id = #{commentId}
 </delete>
+
+<!-- 13. 닉네임 변경시 댓글 닉네임 변경 -->
+<update id="updateNickName" parameterType="com.domain.risenoveltoonback.model.joinLogin.InformationChangeDto">
+UPDATE comments
+	SET nickname = #{nickname}
+	WHERE user_id = #{userId}
+</update>
 </mapper>
