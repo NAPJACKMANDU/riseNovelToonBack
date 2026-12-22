@@ -49,7 +49,12 @@
             SELECT COUNT(*)
             FROM comments
             WHERE comments.content_id = contents.content_id
-        ) AS commentCount
+        ) AS commentCount,
+        ( 
+            SELECT COUNT(*)
+            FROM favorites
+            WHERE favorites.content_id = contents.content_id
+        ) AS likeCount
     FROM contents
     WHERE content_id = #{contentId}
     </select>

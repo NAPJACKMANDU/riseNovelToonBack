@@ -64,20 +64,20 @@
 
 <!-- 6. 마이페이지 진입 시-->
     <select id="myPageData" parameterType="string" resultType="com.domain.risenoveltoonback.model.joinLogin.MyPageDataDto">
-        SELECT 
-        u.user_id       AS userId,
-        u.nickname      AS nickname,
-        u.profile_id   AS profileId,
+    SELECT
+        u.user_id AS userId,
+        u.nickname AS nickname,
+        u.profile_id AS profileId,
         u.current_balance AS currentBalance,
-        c.cp_name       AS cpName,
-        p.content_id    AS contentId,
-        c.title         AS title,
-        c.author        AS author,
-        c.type          AS type,
-        c.toon_url      AS toonUrl
-    FROM purchases p
-    JOIN users u ON p.user_id = u.user_id
-    JOIN contents c ON p.content_id = c.content_id
+        c.cp_name AS cpName,
+        p.content_id AS contentId,
+        c.title AS title,
+        c.author AS author,
+        c.type AS type,
+        c.toon_url AS toonUrl
+    FROM users u
+    LEFT JOIN purchases p ON u.user_id = p.user_id
+    LEFT JOIN contents c ON p.content_id = c.content_id
     WHERE u.user_id = #{userId}
     </select>
 

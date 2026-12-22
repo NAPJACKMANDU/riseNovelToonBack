@@ -20,7 +20,7 @@ private String userId;
 private Long contentId;
 private String title;
 private String description;
-private String author;
+private String author;  
 private String type;
 private String toonUrl;
 private LocalDateTime createdAt;
@@ -29,4 +29,5 @@ private String rightMember;
 private Integer views;
 private String leftMember;
 private Integer commentCount;
+private Integer likeCount;
 }
